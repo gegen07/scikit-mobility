@@ -256,7 +256,7 @@ def plot_points_heatmap(tdf, map_f=None, max_points=1000,
     2  39.984224  116.319402 2008-10-23 05:53:11    1
     3  39.984211  116.319389 2008-10-23 05:53:16    1
     4  39.984217  116.319422 2008-10-23 05:53:21    1
-    >>> m = tdf.plot_points_heatmap(zoom=12, opacity=0.9, tiles='Stamen Toner')
+    >>> m = tdf.plot_points_heatmap(zoom=12, opacity=0.9, tiles='cartodbpositron')
     >>> m
     """   
     if max_points is None:

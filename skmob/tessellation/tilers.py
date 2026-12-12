@@ -6,7 +6,7 @@ import geopandas as gpd
 import h3.api.numpy_int as h3
 import numpy as np
 from shapely.geometry import MultiPolygon, Point, Polygon
-from shapely.ops import cascaded_union
+from shapely.ops import unary_union
 
 from skmob.utils import constants, utils
 
@@ -125,7 +125,7 @@ class SquaredTessellationTiler(TessellationTiler):
                     # Merge all the polygons
                     polygons = base_shape.geometry.values
                     base_shape = gpd.GeoSeries(
-                        cascaded_union(polygons), crs=base_shape.crs
+                        unary_union(polygons), crs=base_shape.crs
                     )
 
             else:
@@ -272,7 +272,7 @@ class H3TessellationTiler(TessellationTiler):
 
     def _merge_all_polygons(self, base_shape):
         polygons = base_shape.geometry.values
-        base_shape = gpd.GeoSeries(cascaded_union(polygons), crs=base_shape.crs)
+        base_shape = gpd.GeoSeries(unary_union(polygons), crs=base_shape.crs)
         return base_shape
 
     def _build(self, base_shape, meters, crs=constants.DEFAULT_CRS):
@@ -317,11 +317,7 @@ class H3TessellationTiler(TessellationTiler):
                 )
             )
         else:
-            hexagons = h3.polyfill(
-                self._extract_geometry(base_shape),
-                resolution,
-                geo_json_conformant=True,
-            )
+            hexagons = h3.geo_to_cells(self._extract_geometry(base_shape), resolution)
         return hexagons
 
     def _extract_geometry(self, base_shape):
@@ -333,17 +329,15 @@ class H3TessellationTiler(TessellationTiler):
             print(f"Error '{e}' occured.")
 
     def _get_hexagons(self, x, resolution):
-        hexagons = h3.polyfill(
-            x.__geo_interface__, resolution, geo_json_conformant=True
-        )
-        if hexagons.all():
+        hexagons = np.asarray(list(h3.geo_to_cells(x.__geo_interface__, resolution)))
+        if hexagons.size == 0 or hexagons.all():
             return hexagons
 
     def _create_hexagon_polygons(self, hexagon_ids):
         return gpd.GeoDataFrame(
             {
                 "geometry": [
-                    Polygon(h3.h3_to_geo_boundary(hexagon_id, geo_json=True))
+                    Polygon((lng, lat) for lat, lng in h3.cell_to_boundary(hexagon_id))
                     for hexagon_id in hexagon_ids
                 ],
                 "H3_INDEX": hexagon_ids,

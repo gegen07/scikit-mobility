@@ -44,7 +44,7 @@ tess_features = {'type': 'FeatureCollection',
                                                              [116.41357040433583, 40.091120806035285],
                                                              [116.41357040433583, 39.98795822127371],
                                                              [116.27882311171793, 39.98795822127371]]]}}]}
-tessellation = gpd.GeoDataFrame.from_features(tess_features, crs={"init": "epsg:4326"})
+tessellation = gpd.GeoDataFrame.from_features(tess_features, crs="EPSG:4326")
 
 # flowdataframe
 flow_matrix = np.array([[0., 0., 0., 0.],

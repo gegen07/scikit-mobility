@@ -1,4 +1,5 @@
 import geopandas as gpd
+import pandas as pd
 import pytest
 import shapely
 from pandas import DataFrame
@@ -50,13 +51,15 @@ def test__isinstance_geodataframe_or_geoseries(h3_tess):
 
 
 def test__find_first_polygon_expected_length(h3_tess):
-    base_shapes = bbox.append({"geometry": Point(9, 45)}, ignore_index=True)
+    extra = gpd.GeoDataFrame(geometry=[Point(9, 45)], crs=bbox.crs)
+    base_shapes = pd.concat([bbox, extra], ignore_index=True)
     first_polygon = h3_tess._find_first_polygon(base_shapes)
     assert isinstance(first_polygon.values.tolist()[0][0], Polygon)
 
 
 def test__find_first_polygon_expected_type(h3_tess):
-    base_shapes = bbox.append({"geometry": Point(9, 45)}, ignore_index=True)
+    extra = gpd.GeoDataFrame(geometry=[Point(9, 45)], crs=bbox.crs)
+    base_shapes = pd.concat([bbox, extra], ignore_index=True)
     first_polygon = h3_tess._find_first_polygon(base_shapes)
     assert isinstance(first_polygon.values.tolist()[0][0], Polygon)
 

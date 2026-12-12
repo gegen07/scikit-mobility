@@ -25,7 +25,20 @@ Installation
   Full instructions to install the library are available in the `scikit-mobilty repository <https://github.com/scikit-mobility/scikit-mobility>`_.
 
 
-Installation with pip (python >= 3.7 required)
+Installation with uv
+-----------------------------------------------
+
+`scikit-mobility` uses `uv <https://docs.astral.sh/uv/>`_. From a clone of the repository:
+
+.. code-block:: console
+
+   uv sync
+   uv run pytest
+
+End users can install a release into a uv environment with ``uv pip install scikit-mobility``.
+
+
+Installation with pip (python >= 3.11 required)
 -----------------------------------------------
 
 #. Create an environment `skmob`
@@ -58,7 +71,7 @@ Install jupyter notebook:
 
    .. code-block:: console
 
-     pip install jupyter
+     pip install "scikit-mobility[notebook]"
 
 Run jupyter notebook
 
@@ -76,11 +89,11 @@ Run jupyter notebook
 Installation with conda - miniconda
 -----------------------------------------------
 
-#. Create an environment `skmob` and install pip
+#. Create an environment `skmob`
 
    .. code-block:: console
 
-     conda create -n skmob pip python=3.7 rtree
+     conda create -n skmob python=3.12
 
 #. Activate
 
@@ -114,30 +127,8 @@ On Mac and Linux
 On Windows
 
    .. code-block:: console
+
      python -m ipykernel install --user --name skmob --display-name "Python [conda env: skmob]"
-
-
-You may run into dependency issues if you try to import the package in Python. If so, try installing the following packages as followed.
-
-.. code-block:: console
-
-  conda install -n skmob pyproj urllib3 chardet markupsafe
-
-
-Known Issues
-^^^^^^^^^^^^
-
-the installation of package rtree could not work with pip within a conda environment. If so, try
-
-.. code-block:: console
-
-  pip install "rtree>=0.8,<0.9"
-
-or install rtree with conda
-
-.. code-block:: console
-
-  conda install rtree
 
 
 .. warning::

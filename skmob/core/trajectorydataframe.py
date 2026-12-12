@@ -8,6 +8,13 @@ from shapely.geometry import Point
 from ..utils import constants, plot, utils
 from .flowdataframe import FlowDataFrame
 
+
+def _as_geopandas_crs(crs):
+    """Translate the legacy ``{"init": "epsg:4326"}`` crs dict for GeoPandas."""
+    if isinstance(crs, dict) and list(crs) == ["init"]:
+        return crs["init"]
+    return crs
+
 # from skmob.preprocessing import routing
 
 
@@ -294,7 +301,9 @@ class TrajDataFrame(pd.DataFrame):
     def to_geodataframe(self):
 
         gdf = gpd.GeoDataFrame(
-            self.copy(), geometry=gpd.points_from_xy(self[constants.LONGITUDE], self[constants.LATITUDE]), crs=self._crs
+            self.copy(),
+            geometry=gpd.points_from_xy(self[constants.LONGITUDE], self[constants.LATITUDE]),
+            crs=_as_geopandas_crs(self._crs),
         )
 
         return gdf
@@ -371,7 +380,7 @@ class TrajDataFrame(pd.DataFrame):
         else:
             how = "left"
 
-        tile_ids = gpd.sjoin(gdf, tessellation, how=how, op="within")[[constants.TILE_ID]]
+        tile_ids = gpd.sjoin(gdf, tessellation, how=how, predicate="within")[[constants.TILE_ID]]
 
         return tile_ids
 
@@ -521,6 +530,11 @@ class TrajDataFrame(pd.DataFrame):
     @property
     def _constructor(self):
         return TrajDataFrame
+
+    def _constructor_from_mgr(self, mgr, axes):
+        # pandas 3 rebuilds subclasses from a Manager. Skip __init__ so
+        # internal slicing keeps the original crs and parameters.
+        return type(self)._from_mgr(mgr, axes)
 
     @property
     def _constructor_sliced(self):
@@ -680,7 +694,7 @@ class TrajDataFrame(pd.DataFrame):
         2  39.984224  116.319402 2008-10-23 05:53:11    1
         3  39.984211  116.319389 2008-10-23 05:53:16    1
         4  39.984217  116.319422 2008-10-23 05:53:21    1
-        >>> m = tdf.plot_trajectory(zoom=12, weight=3, opacity=0.9, tiles='Stamen Toner')
+        >>> m = tdf.plot_trajectory(zoom=12, weight=3, opacity=0.9, tiles='cartodbpositron')
         >>> m
 
         .. image:: https://raw.githubusercontent.com/scikit-mobility/scikit-mobility/master/examples/plot_trajectory_example.png # noqa
@@ -925,7 +939,9 @@ class TrajDataFrame(pd.DataFrame):
 
 
 def nparray_to_trajdataframe(trajectory_array, columns, parameters={}):
-    df = pd.DataFrame(trajectory_array, columns=columns)
+    # The array is dtype=object because it mixes numbers and timestamps.
+    # pandas 3 leaves those columns as object unless inference is requested.
+    df = pd.DataFrame(trajectory_array, columns=columns).infer_objects()
     tdf = TrajDataFrame(df, parameters=parameters)
     return tdf
 

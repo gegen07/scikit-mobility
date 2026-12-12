@@ -326,7 +326,8 @@ def get_geom_centroid(geom, return_lat_lng=False):
         coordinates of `geom`'s centroid.
 
     """
-    lng, lat = map(lambda x: x.pop(), geom.centroid.xy)
+    centroid = geom.centroid
+    lng, lat = centroid.x, centroid.y
     if return_lat_lng:
         return [lat, lng]
     else:

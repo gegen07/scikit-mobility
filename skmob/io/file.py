@@ -1,5 +1,5 @@
 import pandas as pd
-import fiona
+import pyogrio
 import json
 import os
 import fnmatch
@@ -68,8 +68,13 @@ def load_gpx(file, user_id=None):
     :rtype: TrajDataFrame
 
     """
-    track = [[p['properties']['time']] + list(p['geometry']['coordinates'])
-             for p in fiona.open(file, layer='track_points')]
+    points = pyogrio.read_dataframe(file, layer="track_points")
+    track = []
+    for timestamp, geom in zip(points["time"], points.geometry):
+        row = [timestamp, geom.x, geom.y]
+        if geom.has_z:
+            row.append(geom.z)
+        track.append(row)
 
     tdf = TrajDataFrame(track, datetime=0, longitude=1, latitude=2)
 
@@ -130,8 +135,10 @@ def load_geolife_trajectories(path_to_geolife_data_dir, user_ids=[],
         if len(compress_kwargs) > 0:
             tdf0 = compression.compress(tdf0, **compress_kwargs)
 
-        tdf = tdf.append(tdf0)
-        tdf.parameters = tdf0.parameters
+        tdf = TrajDataFrame(
+            pd.concat([pd.DataFrame(tdf), pd.DataFrame(tdf0)], ignore_index=True),
+            parameters=tdf0.parameters,
+        )
 
     return tdf
 

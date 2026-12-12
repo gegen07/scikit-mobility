@@ -151,7 +151,7 @@ class TestTrajectoryDataFrame:
             ],
         }
         self.tessellation = gpd.GeoDataFrame.from_features(
-            tess_features, crs={"init": "epsg:4326"}
+            tess_features, crs="EPSG:4326"
         )
 
     def perform_default_asserts(self, tdf):
@@ -229,7 +229,7 @@ class TestTrajectoryDataFrame:
 
     def test_plot_diary(self):
         ax = self.cstdf.plot_diary(self.tdf0[UID].iloc[0])
-        assert isinstance(ax, matplotlib.axes._subplots.Subplot)
+        assert isinstance(ax, matplotlib.axes.Subplot)
 
     @pytest.mark.parametrize("self_loops", [True, False])
     def test_to_flowdataframe(self, self_loops):

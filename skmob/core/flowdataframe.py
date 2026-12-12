@@ -454,8 +454,8 @@ class FlowDataFrame(pd.DataFrame):
                 else:
                     how = 'left'
 
-                origin_join = gpd.sjoin(gdf_origin, tessellation, how=how, op='within').drop("geometry", axis=1)
-                destination_join = gpd.sjoin(gdf_destination, tessellation, how=how, op='within').drop("geometry",
+                origin_join = gpd.sjoin(gdf_origin, tessellation, how=how, predicate='within').drop("geometry", axis=1)
+                destination_join = gpd.sjoin(gdf_destination, tessellation, how=how, predicate='within').drop("geometry",
                                                                                                        axis=1)
 
                 df = df.merge(origin_join[[constants.TILE_ID]], left_index=True, right_index=True)
@@ -541,6 +541,11 @@ class FlowDataFrame(pd.DataFrame):
     def _constructor(self):
         return FlowDataFrame
 
+    def _constructor_from_mgr(self, mgr, axes):
+        # pandas 3 rebuilds subclasses from a Manager. Running __init__ here
+        # would demand a tessellation that only the original object has.
+        return type(self)._from_mgr(mgr, axes)
+
     @property
     def _constructor_sliced(self):
         return FlowSeries
@@ -550,7 +555,7 @@ class FlowDataFrame(pd.DataFrame):
         return FlowDataFrame
 
     # Plot methods
-    def plot_flows(self, map_f=None, min_flow=0, tiles='Stamen Toner', zoom=6, flow_color='red', opacity=0.5,
+    def plot_flows(self, map_f=None, min_flow=0, tiles='cartodbpositron', zoom=6, flow_color='red', opacity=0.5,
                    flow_weight=5, flow_exp=0.5, style_function=plot.flow_style_function,
                    flow_popup=False, num_od_popup=5, tile_popup=True, radius_origin_point=5,
                    color_origin_point='#3186cc', control_scale=True):
@@ -566,7 +571,7 @@ class FlowDataFrame(pd.DataFrame):
             only flows larger than `min_flow` will be plotted. The default is `0`.
 
         tiles: str, optional
-            folium's `tiles` parameter. The default is `Stamen Toner`.
+            folium's `tiles` parameter. The default is `cartodbpositron`.
 
         zoom : int, optional
             initial zoom of the map. The default is `6`. 
@@ -642,7 +647,7 @@ class FlowDataFrame(pd.DataFrame):
 
 
     def plot_tessellation(self, map_f=None, maxitems=-1, style_func_args={}, popup_features=[constants.TILE_ID],
-                          tiles='Stamen Toner', zoom=6, geom_col='geometry'):
+                          tiles='cartodbpositron', zoom=6, geom_col='geometry'):
 
         """
         Plot the spatial tessellation on a Folium map.
@@ -663,7 +668,7 @@ class FlowDataFrame(pd.DataFrame):
             columns of `gdf` listed in `popup_features` will appear. The default is `[constants.TILE_ID]`.
 
         tiles : str, optional
-            folium's `tiles` parameter. The default is 'Stamen Toner'.
+            folium's `tiles` parameter. The default is 'cartodbpositron'.
 
         zoom : int, optional
             the initial zoom of the map. The default is `6`.

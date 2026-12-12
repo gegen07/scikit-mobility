@@ -578,7 +578,7 @@ def _maximum_distance_individual(traj):
     jumps = _jump_lengths_individual(traj)
     if len(jumps) > 0:
         return max(jumps)
-    return np.NaN
+    return np.nan
 
 def maximum_distance(traj, show_progress=True):
     """Maximum distance.

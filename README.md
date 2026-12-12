@@ -34,9 +34,9 @@
 2. [Citing](#citing)
 3. [Collaborate with us](#collaborate)
 4. [Installation](#installation)
+	- [with uv](#installation_uv)
 	- [with pip](#installation_pip)
 	- [with conda](#installation_conda)
-	- [known issues](#known_conda)
 	- [test installation](#test_installation)
 	- [Google Colab](#google_colab)
 5. [Tutorials](#tutorials)
@@ -86,13 +86,24 @@ If you would like to include your algorithm in `scikit-mobility`, feel free to f
 
 <a id='installation'></a>
 ## Installation
-scikit-mobility for Python >= 3.8 and all it's dependencies are available from conda-forge and can be installed using
-`conda install -c conda-forge scikit-mobility`.
+scikit-mobility supports Python 3.11, 3.12, 3.13, and 3.14. Install it with [uv](https://docs.astral.sh/uv/) or pip. Wheels are published for the scientific dependencies, including GeoPandas. A conda-forge package is also available: `conda install -c conda-forge scikit-mobility`.
 
-Note that it is **NOT recommended** to install scikit-mobility from PyPI! If you're on Windows or Mac, many GeoPandas / scikit-mobility dependencies cannot be pip installed (for details see the corresponding notes in the GeoPandas documentation).
+<a id='installation_uv'></a>
+### installation with uv (recommended)
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+
+        uv venv --python 3.13
+        source .venv/bin/activate
+        uv pip install scikit-mobility
+
+To work on this repository:
+
+        uv sync
+        uv run pytest
 
 <a id='installation_pip'></a>
-### installation with pip (python >= 3.8 required)
+### installation with pip (python >= 3.11 required)
 
 1. Create an environment `skmob`
 
@@ -108,13 +119,13 @@ Note that it is **NOT recommended** to install scikit-mobility from PyPI! If you
 
 4. OPTIONAL to use `scikit-mobility` on the jupyter notebook
 
-	- Activate the virutalenv:
+	- Activate the virtualenv:
 
 			source skmob/bin/activate
 
 	- Install jupyter notebook:
 
-			pip install jupyter
+			pip install "scikit-mobility[notebook]"
 
 	- Run jupyter notebook
 
@@ -128,9 +139,9 @@ Note that it is **NOT recommended** to install scikit-mobility from PyPI! If you
 <a id='installation_conda'></a>
 ### installation with conda - miniconda
 
-1. Create an environment `skmob` and install pip
+1. Create an environment `skmob`
 
-        conda create -n skmob pip python=3.9 rtree
+        conda create -n skmob python=3.12
 
 2. Activate
 
@@ -156,35 +167,20 @@ Note that it is **NOT recommended** to install scikit-mobility from PyPI! If you
 
              python -m ipykernel install --user --name skmob --display-name "Python [conda env: skmob]"
 
-:exclamation: You may run into dependency issues if you try to import the package in Python. If so, try installing the following packages as followed.
-
-```
-conda install -n skmob pyproj urllib3 chardet markupsafe
-```
-
 <a id='test_installation'></a>
 ### Test the installation
 
 ```
-> source activate skmob
-(skmob)> python
+> source .venv/bin/activate
+(.venv)> python
 >>> import skmob
 >>>
 ```
 
 <a id='google_colab'></a>
 ## Google Colab
-scikit-mobility can be installed on <a href="https://colab.research.google.com/notebooks/intro.ipynb#recent=true">Google Colab</a> using the following commands:
+scikit-mobility can be installed on <a href="https://colab.research.google.com/notebooks/intro.ipynb#recent=true">Google Colab</a> with:
 ```
-!apt-get install -qq curl g++ make
-!curl -L http://download.osgeo.org/libspatialindex/spatialindex-src-1.8.5.tar.gz | tar xz
-import os
-os.chdir('spatialindex-src-1.8.5')
-!./configure
-!make
-!make install
-!pip install rtree
-!ldconfig
 !pip install scikit-mobility
 ```
 
@@ -275,7 +271,7 @@ We can also create a `TrajDataFrame` from a file. For example, in the following 
 A `TrajDataFrame` can be plotted on a [folium](https://python-visualization.github.io/folium/) interactive map using the `plot_trajectory` function.
 
 ```python
->>> tdf.plot_trajectory(zoom=12, weight=3, opacity=0.9, tiles='Stamen Toner')
+>>> tdf.plot_trajectory(zoom=12, weight=3, opacity=0.9, tiles='cartodbpositron')
 ```
 
 ![Plot Trajectory](examples/plot_trajectory_example.png)

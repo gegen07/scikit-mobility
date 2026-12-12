@@ -195,8 +195,7 @@ class MarkovDiaryGenerator:
         time_series = traj.apply(lambda x: self._select_loc(x, location2frequency, location_column=lid), axis=1)#.reindex(ix)
 
         # fill the slots with NaN with the previous element or the next element ###
-        time_series.fillna(method='ffill', inplace=True)
-        time_series.fillna(method='bfill', inplace=True)
+        time_series = time_series.ffill().bfill()
 
         # you can use location2frequency to assign a number to every location
         time_series = time_series.apply(lambda x: location2rank[x])
@@ -214,7 +213,10 @@ class MarkovDiaryGenerator:
         HOME = 1
         TYPICAL, NON_TYPICAL = 1, 0
 
-        n = len(time_series)  # n is the length of the time series of the individual
+        # Positional access. The series index is a DatetimeIndex, and pandas 3
+        # no longer treats an integer key as a position on that index.
+        slots = time_series.to_numpy()
+        n = len(slots)  # n is the length of the time series of the individual
         slot = 0  # it starts from the first slot in the time series
 
         while slot < n - 1:  # scan the time series of the individual, time slot by time slot
@@ -223,8 +225,8 @@ class MarkovDiaryGenerator:
             h = (slot  + shift) % 24  # h, the hour of the day
             next_h = (h + 1) % 24  # next_h, the next hour of the day
 
-            loc_h = time_series[slot]  # loc_h  ,   abstract location at the current slot
-            next_loc_h = time_series[slot + 1]  # d_{h+1},   abstract location at the next slot
+            loc_h = slots[slot]  # loc_h  ,   abstract location at the current slot
+            next_loc_h = slots[slot + 1]  # d_{h+1},   abstract location at the next slot
 
             if loc_h == HOME:  # if \delta(loc_h, t_h) == 1, i.e., she stays at home
 
@@ -241,7 +243,7 @@ class MarkovDiaryGenerator:
                     if slot + 2 < n:  # if slot is the second last in the time series
 
                         for j in range(slot + 2, n):  # in slot + 1 we do not have HOME so we start from slot + 2
-                            loc_hh = time_series[j]
+                            loc_hh = slots[j]
                             if loc_hh == next_loc_h:  # if \delta(d_{h + j}, d_{h + 1}) == 1
                                 tau += 1
                             else:
@@ -269,7 +271,7 @@ class MarkovDiaryGenerator:
                     if slot + 2 < n:
 
                         for j in range(slot + 2, n):
-                            loc_hh = time_series[j]
+                            loc_hh = slots[j]
                             if loc_hh == next_loc_h:  # if \delta(d_{h + j}, d_{h + 1}) == 1
                                 tau += 1
                             else:
